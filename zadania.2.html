@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>eUrząd – Asystent AI</title>
+    <style>
+        /* ------------------ CSS ------------------ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a4d8c;
+            --primary-dark: #0e3a6b;
+            --secondary: #eef2f8;
+            --accent: #2c7ab1;
+            --gray-light: #f4f7fc;
+            --gray-border: #cfdfed;
+            --text-dark: #1e2a3e;
+            --text-muted: #2c3e50;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 5px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--gray-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .subhead {
+            opacity: 0.9;
+            margin-top: 6px;
+            font-size: 0.95rem;
+        }
+
+        /* Sekcje */
+        section {
+            background: var(--white);
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-border);
+        }
+
+        section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+            color: var(--primary-dark);
+            border-left: 5px solid var(--accent);
+            padding-left: 1rem;
+        }
+
+        /* Czat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--gray-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            background: var(--secondary);
+        }
+
+        .chat-messages {
+            height: 320px;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--white);
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            max-width: 85%;
+        }
+
+        .message.user {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot {
+            margin-right: auto;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .avatar {
+            background: var(--primary);
+            color: white;
+        }
+
+        .bubble {
+            background: var(--gray-light);
+            padding: 0.7rem 1rem;
+            border-radius: 1.2rem;
+            border-top-left-radius: 0.2rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .message.user .bubble {
+            background: var(--primary);
+            color: white;
+            border-top-right-radius: 0.2rem;
+            border-top-left-radius: 1.2rem;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid var(--gray-border);
+            gap: 12px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-border);
+            border-radius: 2rem;
+            font-size: 1rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .chat-input-area input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(44,122,177,0.2);
+        }
+
+        .chat-input-area button {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 0 1.5rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .chat-input-area button:hover {
+            background: var(--primary-dark);
+        }
+
+        /* FAQ */
+        .faq-list details {
+            background: var(--gray-light);
+            margin-bottom: 12px;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid var(--gray-border);
+        }
+
+        .faq-list summary {
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--primary-dark);
+        }
+
+        .faq-list p {
+            margin-top: 12px;
+            padding-left: 8px;
+            border-left: 2px solid var(--accent);
+        }
+
+        /* Formularz */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--gray-border);
+            border-radius: 0.8rem;
+            font-family: inherit;
+            font-size: 1rem;
+            background: var(--white);
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(44,122,177,0.2);
+        }
+
+        .submit-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .form-feedback {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #1e7e34;
+        }
+
+        /* Stopka */
+        footer {
+            margin-top: 2rem;
+            background: var(--primary-dark);
+            color: #d4e3f0;
+            text-align: center;
+            padding: 1.5rem 0;
+            font-size: 0.8rem;
+        }
+
+        /* Responsywność */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+            section {
+                padding: 1.2rem;
+            }
+            .message {
+                max-width: 95%;
+            }
+            .chat-input-area {
+                flex-direction: column;
+            }
+            .chat-input-area button {
+                padding: 10px;
+                border-radius: 2rem;
+            }
+            .logo h1 {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .bubble {
+                font-size: 0.85rem;
+            }
+            header h1 {
+                font-size: 1.3rem;
+            }
+            .chat-messages {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="logo">
+            <span class="logo-icon">🏛️</span>
+            <h1>eUrząd</h1>
+        </div>
+        <p class="subhead">Asystent AI – pomoc w sprawach urzędowych</p>
+    </div>
+</header>
+
+<main class="container">
+    <!-- Czat -->
+    <section class="chat-section">
+        <h2>💬 Zapytaj asystenta</h2>
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="avatar">🤖</div>
+                    <div class="bubble">Witam w eUrzędzie! Jak mogę pomóc? Możesz zapytać o <strong>kontakt</strong>, <strong>godziny otwarcia</strong> lub <strong>dokumenty</strong>.</div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Wpisz swoje pytanie..." aria-label="Twoje pytanie">
+                <button id="sendBtn">➤ Wyślij</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+        <h2>❓ Często zadawane pytania (FAQ)</h2>
+        <div class="faq-list">
+            <details>
+                <summary>Jakie są godziny otwarcia urzędu?</summary>
+                <p>Urząd czynny poniedziałek–piątek: 8:00–16:00. W środy dodatkowo do 18:00.</p>
+            </details>
+            <details>
+                <summary>Gdzie znajdę numer kontaktowy?</summary>
+                <p>Infolinia: 123 456 789 (pon.–pt. 8:00–15:00) lub e-mail: kontakt@eurzad.gov.pl</p>
+            </details>
+            <details>
+                <summary>Jak złożyć wniosek online?</summary>
+                <p>Wniosek można złożyć przez platformę ePUAP lub bezpośrednio na naszej stronie w zakładce „Sprawy do załatwienia”.</p>
+            </details>
+            <details>
+                <summary>Czy asystent AI udziela oficjalnych informacji?</summary>
+                <p>Asystent udziela odpowiedzi wyłącznie w oparciu o bazę wiedzy. Ostateczna odpowiedź wymaga potwierdzenia przez pracownika urzędu.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Formularz kontaktowy -->
+    <section class="contact-section">
+        <h2>📋 Formularz kontaktowy</h2>
+        <form id="contactForm" action="#" method="post">
+            <div class="form-group">
+                <label for="name">Imię i nazwisko *</label>
+                <input type="text" id="name" name="name" required placeholder="Jan Kowalski">
+            </div>
+            <div class="form-group">
+                <label for="email">Adres e-mail *</label>
+                <input type="email" id="email" name="email" required placeholder="jan@example.com">
+            </div>
+            <div class="form-group">
+                <label for="msg">Wiadomość *</label>
+                <textarea id="msg" name="message" rows="4" required placeholder="Treść sprawy..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Wyślij wiadomość</button>
+        </form>
+        <div id="formFeedback" class="form-feedback"></div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>© 2025 eUrząd – administracja publiczna. Wszelkie odpowiedzi bota są informacyjne.</p>
+    </div>
+</footer>
+
+<script>
+    // ------------------ JavaScript (czat + formularz) ------------------
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', sender);
+        const avatar = document.createElement('div');
+        avatar.classList.add('avatar');
+        avatar.textContent = sender === 'user' ? '👤' : '🤖';
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        bubble.textContent = text;
+        messageDiv.appendChild(avatar);
+        messageDiv.appendChild(bubble);
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function getBotResponse(userMessage) {
+        const msg = userMessage.toLowerCase().trim();
+        if (msg.includes('kontakt') || msg.includes('telefon') || msg.includes('email') || msg.includes('mail')) {
+            return "📞 Dane kontaktowe: Infolinia 123 456 789 (pn.–pt. 8–15), e-mail: kontakt@eurzad.gov.pl. Adres: ul. Urzędowa 1, 00-001 Warszawa.";
+        }
+        else if (msg.includes('godziny') || msg.includes('otwarcia') || msg.includes('czynne') || msg.includes('pracują')) {
+            return "🕒 Godziny otwarcia: Poniedziałek–piątek 8:00–16:00. W środy urząd czynny do 18:00.";
+        }
+        else if (msg.includes('dokument') || msg.includes('dowód') || msg.includes('paszport') || msg.includes('wniosek')) {
+            return "📄 Dokumenty: W celu wyrobienia dowodu osobistego lub paszportu prosimy o rezerwację wizyty przez naszą stronę. Aktualny czas oczekiwania to 14 dni.";
+        }
+        else if (msg.includes('sprawa') || msg.includes('załatwić')) {
+            return "📋 Sprawy urzędowe można załatwić online przez ePUAP lub osobiście w wydziale obsługi klienta (I piętro). Wymagane dokumenty zależą od typu sprawy – proszę skontaktować się z infolinią.";
+        }
+        else {
+            return "❌ Nie mogę potwierdzić tej informacji. Aby uzyskać pewną odpowiedź, proszę skontaktować się z Urzędem pod numerem 123 456 789 lub poprzez formularz kontaktowy na tej stronie.";
+        }
+    }
+
+    function sendMessage() {
+        const userText = chatInput.value.trim();
+        if (userText === "") return;
+        addMessage(userText, 'user');
+        chatInput.value = "";
+        chatInput.focus();
+        setTimeout(() => {
+            const botReply = getBotResponse(userText);
+            addMessage(botReply, 'bot');
+        }, 400);
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // Obsługa formularza kontaktowego
+    const contactForm = document.getElementById('contactForm');
+    const formFeedback = document.getElementById('formFeedback');
+
+    contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const message = document.getElementById('msg').value.trim();
+        if (name && email && message) {
+            formFeedback.innerHTML = "✅ Dziękujemy! Twoja wiadomość została przekazana do Wydziału Obsługi Mieszkańców. Odpowiemy najszybciej jak to możliwe.";
+            formFeedback.style.color = "#1e7e34";
+            contactForm.reset();
+            setTimeout(() => { formFeedback.innerHTML = ""; }, 5000);
+        } else {
+            formFeedback.innerHTML = "⚠️ Wypełnij wszystkie wymagane pola (imię, e-mail, treść).";
+            formFeedback.style.color = "#c0392b";
+        }
+    });
+</script>
+</body>
+</html>

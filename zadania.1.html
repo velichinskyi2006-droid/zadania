@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Leśny Doradca – ubiór na pogodę</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Motyw ciemny (domyślny) – leśna zieleń + złoto */
+        body {
+            background: linear-gradient(135deg, #0b2b1f 0%, #1a3f2a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        /* Motyw jasny (po przełączeniu) – kremowy + mięta */
+        body.light-mode {
+            background: linear-gradient(135deg, #e2f0e6 0%, #c8e0d4 100%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 850px;
+            height: 85vh;
+            min-height: 550px;
+        }
+
+        .chat-card {
+            background: rgba(25, 55, 40, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 215, 120, 0.3);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .chat-card {
+            background: rgba(250, 255, 245, 0.85);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(120, 180, 120, 0.5);
+        }
+
+        /* HEADER */
+        .chat-header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 215, 120, 0.3);
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title i {
+            font-size: 28px;
+            color: #e9c468;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .header-title h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #f3e3b5, #c9a34b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        body.light-mode .header-title h2 {
+            background: linear-gradient(135deg, #2c5e3a, #1d3e2a);
+            background-clip: text;
+            -webkit-background-clip: text;
+        }
+
+        .icon-btn {
+            background: rgba(255, 215, 120, 0.2);
+            border: none;
+            color: #f3e0a5;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.2rem;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 215, 120, 0.5);
+            transform: scale(1.05);
+            color: white;
+        }
+
+        body.light-mode .icon-btn {
+            color: #2c5e3a;
+            background: rgba(44, 94, 58, 0.1);
+        }
+
+        body.light-mode .icon-btn:hover {
+            background: rgba(44, 94, 58, 0.3);
+        }
+
+        /* CHAT BOX */
+        .chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        .user-message, .bot-message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 24px;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            animation: fadeSlideUp 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3c8c5e, #1f5e3f);
+            color: #fef9e0;
+            border-bottom-right-radius: 6px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: rgba(240, 225, 170, 0.15);
+            backdrop-filter: blur(4px);
+            color: #f5efdc;
+            border-bottom-left-radius: 6px;
+            border-left: 3px solid #e9c468;
+        }
+
+        body.light-mode .bot-message {
+            background: rgba(60, 100, 70, 0.08);
+            color: #1f3d2c;
+            border-left-color: #6b8c42;
+        }
+
+        body.light-mode .user-message {
+            background: linear-gradient(135deg, #588a6e, #356b4a);
+            color: #ffffff;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* INPUT AREA */
+        .chat-input-area {
+            padding: 16px 20px 24px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 215, 120, 0.2);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(230, 210, 140, 0.15);
+            border-radius: 60px;
+            padding: 4px 4px 4px 20px;
+        }
+
+        body.light-mode .input-wrapper {
+            background: rgba(44, 94, 58, 0.1);
+            border: 1px solid rgba(44, 94, 58, 0.2);
+        }
+
+        #userInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 14px 0;
+            font-size: 1rem;
+            outline: none;
+            color: #faf3d7;
+        }
+
+        body.light-mode #userInput {
+            color: #1e3a2a;
+        }
+
+        #userInput::placeholder {
+            color: rgba(250, 235, 190, 0.7);
+        }
+
+        body.light-mode #userInput::placeholder {
+            color: rgba(30, 58, 42, 0.5);
+        }
+
+        .send-btn {
+            background: #e9c468;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 48px;
+            color: #2b4b32;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            background: #f5da9c;
+            transform: scale(1.02);
+            color: #1e3a2a;
+        }
+
+        .api-hint {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 12px;
+            color: rgba(240, 215, 130, 0.7);
+        }
+
+        body.light-mode .api-hint {
+            color: rgba(30, 58, 42, 0.6);
+        }
+
+        /* Responsywność */
+        @media (max-width: 650px) {
+            .user-message, .bot-message {
+                max-width: 90%;
+            }
+            .chat-header h2 {
+                font-size: 1.2rem;
+            }
+            .chat-card {
+                border-radius: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-box {
+                padding: 16px;
+            }
+            .input-wrapper {
+                padding-left: 16px;
+            }
+            .send-btn {
+                width: 44px;
+                height: 44px;
+            }
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-box::-webkit-scrollbar-track {
+            background: rgba(230, 200, 120, 0.2);
+            border-radius: 10px;
+        }
+        .chat-box::-webkit-scrollbar-thumb {
+            background: rgba(230, 200, 120, 0.6);
+            border-radius: 10px;
+        }
+
+        .typing-indicator span {
+            font-style: italic;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="chat-card">
+            <div class="chat-header">
+                <div class="header-title">
+                    <i class="fas fa-leaf"></i>
+                    <h2>Leśny Doradca</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="darkModeToggle" class="icon-btn" aria-label="Tryb ciemny">
+                        <i class="fas fa-sun"></i>
+                    </button>
+                    <button id="clearHistoryBtn" class="icon-btn" aria-label="Wyczyść historię">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-box" id="chatBox">
+                <div class="bot-message">
+                    <i class="fas fa-tree"></i> Witaj w Leśnym Doradcy! 🌿<br>
+                    Opisz mi pogodę (np. <em>"12 stopni, deszcz"</em>) lub wpisz nazwę miasta (np. <em>"Pogoda w Warszawie"</em>), a podpowiem Ci, jak się ubrać, by czuć się świetnie.
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="userInput" placeholder="Napisz wiadomość..." autocomplete="off">
+                    <button id="sendBtn" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <p class="api-hint">
+                    <i class="fas fa-cloud-sun-rain"></i> Aby korzystać z prawdziwej pogody, wpisz swój klucz OpenWeather w zmiennej <strong>API_KEY</strong> (darmowy). Bez klucza – działa offline.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======================= KONFIGURACJA =======================
+        const API_KEY = "";   // Wpisz swój klucz OpenWeather, aby używać nazw miast
+        
+        // Elementy DOM
+        const chatBox = document.getElementById("chatBox");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const darkModeToggle = document.getElementById("darkModeToggle");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+        
+        let isWaitingForResponse = false;
+        
+        // ======================= FUNKCJE POMOCNICZE =======================
+        function addMessage(message, senderClass) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = senderClass;
+            if (senderClass === "bot-message") {
+                msgDiv.innerHTML = `<i class="fas fa-feather-alt" style="font-size: 1rem;"></i> ${message}`;
+            } else {
+                msgDiv.innerHTML = `<i class="fas fa-hiking" style="font-size: 0.9rem;"></i> ${message}`;
+            }
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            saveChatToLocalStorage();
+        }
+        
+        async function simulateTypingAndRespond(responseText) {
+            if (isWaitingForResponse) return;
+            isWaitingForResponse = true;
+            
+            const typingDiv = document.createElement("div");
+            typingDiv.className = "bot-message typing-indicator";
+            typingDiv.innerHTML = `<i class="fas fa-feather-alt"></i> <span>🌿 analizuję pogodę...</span>`;
+            chatBox.appendChild(typingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            await new Promise(resolve => setTimeout(resolve, 600));
+            chatBox.removeChild(typingDiv);
+            addMessage(responseText, "bot-message");
+            isWaitingForResponse = false;
+        }
+        
+        // ======================= LOGIKA REKOMENDACJI =======================
+        function getClothingRecommendation(temp, condition, windSpeed = 0, isRaining = false, isSnowing = false) {
+            let outfit = "", accessories = "", protection = "", styleTip = "";
+        
+            if (temp <= 0) {
+                outfit = "🧥 Gruba kurtka puchowa / parka, sweter termoaktywny, ocieplane spodnie";
+                accessories = "🧤 Czapka, szalik, rękawice, ciepłe skarpety";
+                protection = "❄️ Chroń uszy i nos przed mrozem, używaj kremu ochronnego";
+                styleTip = "Styl warstwowy – w razie wejścia do ciepłego pomieszczenia";
+            } else if (temp > 0 && temp <= 10) {
+                outfit = "🧥 Kurtka zimowa lub puchowa, bluza z polaru";
+                accessories = "🧣 Czapka i rękawiczki (lekkie)";
+                protection = "🌬️ Wietrznie? Dodaj wiatroodporną warstwę";
+                styleTip = "Postaw na stonowane barwy i wygodne buty";
+            } else if (temp > 10 && temp <= 18) {
+                outfit = "🧥 Lżejsza kurtka / jeansowa kurtka, sweter lub bluza";
+                accessories = "🧢 Lekka czapka lub opaska, chusta";
+                protection = "☔ Deszcz? Lekka przeciwdeszczówka";
+                styleTip = "Warstwy + kolorowe dodatki ożywiają styl";
+            } else if (temp > 18 && temp <= 25) {
+                outfit = "👕 T-shirt, koszula z krótkim rękawem, cienka marynarka na wieczór";
+                accessories = "🕶️ Okulary przeciwsłoneczne, czapka z daszkiem";
+                protection = "🧴 Krem z filtrem, woda";
+                styleTip = "Luźne, przewiewne materiały – len, bawełna";
+            } else {
+                outfit = "🩳 Szorty, przewiewne koszulki, sukienki, sandały";
+                accessories = "👒 Kapelusz słomkowy, okulary przeciwsłoneczne";
+                protection = "💧 Pij dużo wody, unikaj słońca w południe";
+                styleTip = "Jasne kolory, lekkie tkaniny";
+            }
+        
+            if (isRaining || condition.toLowerCase().includes("rain") || condition.toLowerCase().includes("drizzle")) {
+                outfit += " 🌧️ Kurtka przeciwdeszczowa / parasol niezbędny!";
+                protection += " Weź wodoodporne buty.";
+            }
+            if (isSnowing || condition.toLowerCase().includes("snow")) {
+                outfit += " ❄️ Buty ocieplane i wodoodporne, rękawiczki narciarskie.";
+                accessories += " Komin na twarz.";
+            }
+            if (windSpeed > 15) {
+                protection += " Wiatr jest silny – zabezpiecz głowę i oczy.";
+                outfit += " Wiatroszczelna warstwa.";
+            }
+        
+            return `🌡️ Temperatura: ${temp}°C, warunki: ${condition}. \n👕 Strój: ${outfit}\n🧢 Dodatki: ${accessories}\n🛡️ Ochrona: ${protection}\n✨ Styl: ${styleTip}`;
+        }
+        
+        // ======================= PARSOWANIE TEKSTU (OFFLINE) =======================
+        function parseUserWeather(userMsg) {
+            const lowerMsg = userMsg.toLowerCase();
+            let temperature = null;
+            let condition = "umiarkowana";
+            let rain = false, snow = false;
+            
+            const tempMatch = userMsg.match(/(-?\d+)\s*°?\s*(c|°c|stopni|stopnia|°)?/i);
+            if (tempMatch) temperature = parseInt(tempMatch[1]);
+            
+            if (lowerMsg.includes("deszcz") || lowerMsg.includes("rain") || lowerMsg.includes("mżawka")) rain = true;
+            if (lowerMsg.includes("śnieg") || lowerMsg.includes("snow")) snow = true;
+            if (lowerMsg.includes("słonecznie") || lowerMsg.includes("sunny")) condition = "słonecznie";
+            else if (lowerMsg.includes("pochmurno") || lowerMsg.includes("cloudy")) condition = "pochmurno";
+            else if (lowerMsg.includes("wietrznie") || lowerMsg.includes("windy")) condition = "wietrznie";
+            else if (rain) condition = "deszczowo";
+            else if (snow) condition = "śnieżnie";
+            
+            let wind = lowerMsg.includes("wiatr") ? 20 : 0;
+            return { temperature, condition, rain, snow, wind };
+        }
+        
+        function getOfflineResponse(userMsg) {
+            const { temperature, condition, rain, snow, wind } = parseUserWeather(userMsg);
+            if (temperature !== null) {
+                return getClothingRecommendation(temperature, condition, wind, rain, snow);
+            } else {
+                return "❓ Nie podałeś temperatury. Napisz np. '14 stopni, deszcz' lub wpisz nazwę miasta, aby sprawdzić rzeczywistą pogodę (wymaga klucza API).";
+            }
+        }
+        
+        // ======================= API POGODOWE =======================
+        async function fetchWeatherByCity(cityName) {
+            if (!API_KEY || API_KEY === "") {
+                return { error: "Brak klucza API. Aby używać miast, wpisz swój klucz OpenWeather." };
+            }
+            try {
+                const geoUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${API_KEY}&units=metric&lang=pl`;
+                const response = await fetch(geoUrl);
+                if (!response.ok) throw new Error(`Nie znaleziono miasta (${response.status})`);
+                const data = await response.json();
+                const temp = Math.round(data.main.temp);
+                const weatherDesc = data.weather[0].description;
+                const windSpeed = data.wind.speed;
+                const isRaining = weatherDesc.includes("deszcz") || weatherDesc.includes("mżawka");
+                const isSnowing = weatherDesc.includes("śnieg");
+                const recommendation = getClothingRecommendation(temp, weatherDesc, windSpeed, isRaining, isSnowing);
+                return { success: true, recommendation };
+            } catch (err) {
+                return { error: err.message };
+            }
+        }
+        
+        function extractCity(text) {
+            const cityPattern = /(pogoda w |weather in )([a-ząćęłńóśźż]+)/i;
+            const match = text.match(cityPattern);
+            if (match) return match[2];
+            const knownCities = ["warszawa", "kraków", "wrocław", "poznań", "gdańsk", "łódź", "londyn", "berlin", "paryż", "nowy jork", "tokio"];
+            for (let city of knownCities) {
+                if (text.toLowerCase().includes(city)) return city;
+            }
+            return null;
+        }
+        
+        // ======================= GŁÓWNA FUNKCJA =======================
+        async function sendMessage() {
+            const rawMessage = userInput.value.trim();
+            if (rawMessage === "" || isWaitingForResponse) return;
+            
+            addMessage(rawMessage, "user-message");
+            userInput.value = "";
+            
+            const city = extractCity(rawMessage);
+            let finalResponse = "";
+            
+            if (city) {
+                const weatherData = await fetchWeatherByCity(city);
+                if (weatherData.error) {
+                    finalResponse = `⚠️ Nie udało się pobrać pogody dla "${city}". ${weatherData.error}\n\n` + getOfflineResponse(rawMessage);
+                } else {
+                    finalResponse = `📍 Pogoda w ${city.charAt(0).toUpperCase() + city.slice(1)}:\n${weatherData.recommendation}`;
+                }
+                await simulateTypingAndRespond(finalResponse);
+            } else {
+                const offlineAnswer = getOfflineResponse(rawMessage);
+                await simulateTypingAndRespond(offlineAnswer);
+            }
+        }
+        
+        // ======================= LOCALSTORAGE =======================
+        function saveChatToLocalStorage() {
+            const messages = [];
+            const messageElements = chatBox.querySelectorAll(".user-message, .bot-message");
+            messageElements.forEach(el => {
+                let text = el.innerText.trim();
+                const isBot = el.classList.contains("bot-message");
+                messages.push({ text, isBot });
+            });
+            localStorage.setItem("chatHistory", JSON.stringify(messages));
+        }
+        
+        function loadChatFromLocalStorage() {
+            const stored = localStorage.getItem("chatHistory");
+            if (!stored) return;
+            const messages = JSON.parse(stored);
+            chatBox.innerHTML = "";
+            messages.forEach(msg => {
+                const msgDiv = document.createElement("div");
+                msgDiv.className = msg.isBot ? "bot-message" : "user-message";
+                if (msg.isBot) {
+                    msgDiv.innerHTML = `<i class="fas fa-feather-alt"></i> ${msg.text}`;
+                } else {
+                    msgDiv.innerHTML = `<i class="fas fa-hiking"></i> ${msg.text}`;
+                }
+                chatBox.appendChild(msgDiv);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        function clearHistory() {
+            localStorage.removeItem("chatHistory");
+            chatBox.innerHTML = "";
+            const welcomeMsg = `<i class="fas fa-tree"></i> Witaj w Leśnym Doradcy! 🌿<br>
+            Opisz mi pogodę (np. "12 stopni, deszcz") lub wpisz nazwę miasta (np. "Pogoda w Warszawie"), a podpowiem Ci, jak się ubrać.`;
+            const div = document.createElement("div");
+            div.className = "bot-message";
+            div.innerHTML = welcomeMsg;
+            chatBox.appendChild(div);
+            saveChatToLocalStorage();
+        }
+        
+        // ======================= TRYB CIEMNY/JASNY =======================
+        function initTheme() {
+            const savedTheme = localStorage.getItem("theme");
+            if (savedTheme === "light") {
+                document.body.classList.add("light-mode");
+                darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            } else {
+                document.body.classList.remove("light-mode");
+                darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+        
+        function toggleDarkMode() {
+            if (document.body.classList.contains("light-mode")) {
+                document.body.classList.remove("light-mode");
+                localStorage.setItem("theme", "dark");
+                darkModeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                document.body.classList.add("light-mode");
+                localStorage.setItem("theme", "light");
+                darkModeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        }
+        
+        // ======================= EVENTY I START =======================
+        sendBtn.addEventListener("click", sendMessage);
+        userInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+        darkModeToggle.addEventListener("click", toggleDarkMode);
+        clearHistoryBtn.addEventListener("click", clearHistory);
+        
+        loadChatFromLocalStorage();
+        initTheme();
+        if (chatBox.children.length === 0) {
+            const div = document.createElement("div");
+            div.className = "bot-message";
+            div.innerHTML = `<i class="fas fa-tree"></i> Witaj w Leśnym Doradcy! 🌿<br>
+            Opisz mi pogodę (np. "12 stopni, deszcz") lub wpisz nazwę miasta (np. "Pogoda w Warszawie"), a podpowiem Ci, jak się ubrać.`;
+            chatBox.appendChild(div);
+            saveChatToLocalStorage();
+        }
+    </script>
+</body>
+</html>
